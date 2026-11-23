@@ -133,7 +133,7 @@ int main (void) {
 
         //DIR command
         else if (strcmp(input, "DIR") == 0) {
-            //listDirectory();
+            listDirectory();
         }
 
         //CD command
