@@ -52,7 +52,7 @@ struct openFileInfo {
 extern union block sector[100];
 extern struct nodeType *freeList;
 extern int currentDir;
-extern struct openFileInfo openFile;
+extern struct openFileInfo currOpenFile;
 
 // ===========================================
 // FUNCTION PROTOTYPES
