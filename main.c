@@ -110,6 +110,11 @@ int main (void) {
                 printf("Invalid WRITE command.\n");
             }
 
+            //reject command if fewer data bytes provided than requested
+            else if (strlen(data) < numOfBytes) {
+                printf("Not enough data provided.\n");
+            }
+
             //write file
             else {
                 //writeFile(numOfBytes, data);
