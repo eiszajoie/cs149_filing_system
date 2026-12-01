@@ -168,5 +168,4 @@ void exitFS(void) {
         //free current node
         free(currNode);
     }
-    
 }

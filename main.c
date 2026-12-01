@@ -7,8 +7,10 @@ int main (void) {
     //input buffer so enough room for full line esp. for WRITE command
     char input[1024];
     
+    //initialize filing system
     initFS();
 
+    //while true loop to prompt user for commands
     while (1) {
         printf("> ");
 
@@ -17,7 +19,8 @@ int main (void) {
             break;
         }
 
-        //remove '/n' at end of input
+        //remove '/n' at end of input that's added by fgets()
+        //and replace with null terminator
         int len = strlen(input);
         if (len > 0 && input[len-1] == '\n') {
             input[len-1] = '\0';
@@ -99,10 +102,14 @@ int main (void) {
             while (*ptr != ' ' && *ptr != '\0') {
                 ptr++;
             }
-            //if (*ptr == ' ') {
-            //    ptr++;
-            //}
 
+            //at this point ptr points to the space after number of bytes
+            //so increment ptr one more position to be at start of data
+            if (*ptr == ' ') {
+                ptr++;
+            }
+
+            //data points to start position of the data
             char *data = ptr;
 
             //validate input
@@ -117,7 +124,7 @@ int main (void) {
 
             //write file
             else {
-                //writeFile(numOfBytes, data);
+                writeFile(numOfBytes, data);
             }
         }
 
@@ -132,7 +139,8 @@ int main (void) {
 
             //SEEK file
             else {
-                //seekFile(position);
+                //update current open file's position
+                seekFile(position);
             }
         }
 
@@ -163,10 +171,14 @@ int main (void) {
 
         //EXIT command
         else if (strcmp(input, "EXIT") == 0) {
-            //exitFS();
+            //release dynamically allocated nodes
+            exitFS();
+
+            //terminates the program
             break;
         }
 
+        //all other invalid cases of command
         else {
             printf("Invalid command.\n");
         }
