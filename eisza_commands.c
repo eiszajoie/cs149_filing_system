@@ -1,3 +1,4 @@
+#include <stdlib.h> 
 #include "filesystem.h"
 
 void writeFile(int numOfBytes, char *data){
@@ -150,4 +151,22 @@ void seekFile(int position) {
 
     //update current position
     currOpenFile.position = position; 
+}
+
+void exitFS(void) {
+    //pointer used to point to nodes in freeList
+    struct nodeType *currNode;
+
+    //while freeList is not empty
+    while (freeList != NULL) {
+        //save current first node
+        currNode = freeList; 
+
+        //move freeList to next node
+        freeList = freeList->link;
+
+        //free current node
+        free(currNode);
+    }
+    
 }
