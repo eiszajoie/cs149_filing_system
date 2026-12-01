@@ -39,17 +39,21 @@ void writeFile(int numOfBytes, char *data){
     //find sector + offset for current position
     int steps = currOpenFile.position / 504;
     for (int i = 0; i < steps; i ++) {
+
+        //if no next data sector exists yet
         if (sector[currSector].data.frwdf == 0) {
-            //no next data sector exists yet
             //allocate one with Remove()
             int temp = Remove();
+
             //if allocation fails, stop writing
             if (temp == -1) {
                 printf("Allocation failed. Terminating WRITE function.\n");
                 return;
             }
+
             //link current sector to the new one
             sector[currSector].data.frwdf = temp;
+
             //set new sector's backf/frwdf
             sector[temp].data.backf = currSector;
             sector[temp].data.frwdf = 0;
@@ -124,5 +128,26 @@ void writeFile(int numOfBytes, char *data){
     if (currOpenFile.position > sector[dirSector].directory.dir[dirIndex].size) {
         sector[dirSector].directory.dir[dirIndex].size = currOpenFile.position; 
     }
+}
 
+void seekFile(int position) {
+    //validate if file is open
+    if (currOpenFile.isOpen == 0) {
+        printf("No file is currently open.");
+        return;
+    }
+
+    //get file size
+    int dirSector = currOpenFile.dirSector;
+    int dirIndex = currOpenFile.dirIndex;
+    int fileSize = sector[dirSector].directory.dir[dirIndex].size;
+    
+    //validate if position <= file size
+    if (position > fileSize) {
+        printf("Requested position is out of range. Terminating SEEK command./n");
+        return;
+    }
+
+    //update current position
+    currOpenFile.position = position; 
 }
