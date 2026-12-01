@@ -1,4 +1,5 @@
 #include <stdlib.h> 
+#include <stdio.h>
 #include "filesystem.h"
 
 void writeFile(int numOfBytes, char *data){
@@ -9,7 +10,7 @@ void writeFile(int numOfBytes, char *data){
     }
 
     //validate writing is permitted for the open file
-    if (currOpenFile.mode != '0' && currOpenFile.mode != 'U') {
+    if (currOpenFile.mode != 'O' && currOpenFile.mode != 'U') {
         printf("File is not open for writing.\n");
         return;
     }
@@ -75,7 +76,7 @@ void writeFile(int numOfBytes, char *data){
     while (numOfBytes > 0) {
         int sectorBytesLeft = 504 - offset; //empty bytes left in the sector
         
-        if (numOfBytes << sectorBytesLeft) {
+        if (numOfBytes < sectorBytesLeft) {
             bytesThisSector = numOfBytes; 
         }
         else {
