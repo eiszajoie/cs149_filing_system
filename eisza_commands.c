@@ -34,8 +34,15 @@ void createFile(char type, char *name) {
         }
 
         //end of directory
-        if (sector[searchDir].directory.frwd == 0){
+        if (searchDir == 0) {
+            if (sector[searchDir].directory.frwd == -1){
             break;
+            }
+        }
+        else {
+            if (sector[searchDir].directory.frwd == 0){
+                break;
+            }
         }
 
         //check next linked directory extension
@@ -196,7 +203,7 @@ void writeFile(int numOfBytes, char *data){
 
             //if allocation fails, stop writing
             if (temp == -1) {
-                printf("Allocation failed. Terminating WRITE function.\n");
+                printf("Allocation failed. Terminating WRITE command.\n");
                 return;
             }
 

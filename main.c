@@ -38,7 +38,7 @@ int main (void) {
 
             //create file
             else {
-                //createFile(type, name);
+                createFile(type, name);
             }
         }
 
