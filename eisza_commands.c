@@ -36,7 +36,7 @@ void createFile(char type, char *name) {
         //end of directory
         if (searchDir == 0) {
             if (sector[searchDir].directory.frwd == -1){
-            break;
+                break;
             }
         }
         else {
@@ -140,7 +140,69 @@ void createFile(char type, char *name) {
     }
 }
 
-void readFile(int numOfBytes){}
+void readFile(int numOfBytes){
+
+    // validate there is an open file
+    if (currOpenFile.isOpen == 0) {
+        printf("No open file to read.\n");
+        return;
+    }
+
+    // validate reading is permitted for the open file
+    if (currOpenFile.mode != 'I' && currOpenFile.mode != 'U') {
+        printf ("File is not open for reading.\n");
+        return;
+    }
+
+    // helper variables
+    int fileDir = currOpenFile.dirSector; // get directory entry
+    int fileIndex = currOpenFile.dirIndex;
+    int fileSize = sector[fileDir].directory.dir[fileIndex].size; // get file size
+    int currPos = currOpenFile.position;
+    int currSector = 0; //current data sector
+    int steps = 0; // steps to start of file to current sector
+    int offset = 0; // offset from current position
+    int bytesLeftToRead = numOfBytes; // remaining bytes left to read
+
+    // if current position is at EOF
+    if (currPos == fileSize) {
+        printf("Current position at EOF. Nothing to read.\n");
+        return;
+    }
+        
+    // find current data sector and offset from current position
+    currSector = sector[fileDir].directory.dir[fileIndex].link;
+    steps = currPos / 504;
+    for (int i = 0; i < steps; i++) {
+        currSector = sector[currSector].data.frwdf;
+    }
+    offset = currPos % 504;
+
+    // while remaining num of bytes requested != 0 && current position < file size
+    while (bytesLeftToRead != 0 && currPos < fileSize) {
+        // print data at current byte position
+        printf("%c", sector[currSector].data.userdata[offset]);
+        // decrement num of bytes requested
+        bytesLeftToRead--;
+        // increment current byte position
+        currPos++;
+        // increment offset
+        offset++;
+
+        // if end of data sector is reached
+        if (offset == 504) {
+            // move to next data sector
+            currSector = sector[currSector].data.frwdf;
+            // reset offset to 0
+            offset = 0; 
+        }
+    }
+
+    printf("\n");
+
+    //update current open file's position
+    currOpenFile.position = currPos;
+}
 
 void writeFile(int numOfBytes, char *data){
     //validate file is open

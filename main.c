@@ -89,7 +89,7 @@ int main (void) {
 
             //read file
             else {
-                //readFile(numOfBytes);
+                readFile(numOfBytes);
             }
         }
 
