@@ -1,6 +1,139 @@
 #include <stdlib.h> 
 #include <stdio.h>
+#include <string.h>
 #include "filesystem.h"
+
+void createFile(char type, char *name) {
+    //helper variables
+    int searchDir = currentDir; //directory currently accessed
+    int foundFE = 0; //found free entry
+    int sectorFE = 0; //sector of free entry
+    int idxFE = 0; //index of free entry
+    int countFS = 0; //free sector counter
+    int needFS = 0; //free sectors needed
+
+    //search current directory chain
+    while (1) {
+        for (int i = 0; i < 25; i++){
+            //check name does not already exist
+            if (sector[searchDir].directory.dir[i].type != 'F') {
+                if(strcmp(sector[searchDir].directory.dir[i].name, name) == 0){
+                    printf("Name already exists. Try again.\n");
+                    return;
+                }
+            }
+            //no duplicates
+            else {
+                //look for a free directory entry if not already found
+                if (foundFE == 0){
+                    sectorFE = searchDir;
+                    idxFE = i;
+                    foundFE = 1;
+                }
+            }
+        }
+
+        //end of directory
+        if (sector[searchDir].directory.frwd == 0){
+            break;
+        }
+
+        //check next linked directory extension
+        searchDir = sector[searchDir].directory.frwd;
+    }
+
+    //check if there's at least 2 free sectors available
+    if (freeList != NULL) {
+        countFS++;
+        if (freeList->link != NULL) {
+            countFS++;
+        }
+    }
+
+    //check how many free sectors are needed
+    if (type == 'U' && foundFE == 1) {
+        needFS = 0;
+    }
+    if (type == 'U' && foundFE == 0) {
+        needFS = 1;
+    }
+    if (type == 'D' && foundFE == 1) {
+        needFS = 1;
+    }
+    if (type == 'D' && foundFE == 0) {
+        needFS = 2;
+    }
+
+    //check if enough free sectors for whats needed, if not, terminate
+    if (countFS < needFS) {
+        printf("Not enough free sectors. Terminating CREATE command\n");
+        return;
+    }
+    
+    //if no free entry exists 
+    if (foundFE == 0) {
+        //extend the directory by allocating another sector
+        int extendDir = Remove();
+        //if allocation fails, terminate
+        if(extendDir == -1) {
+            printf("Directory extension failed. Terminating CREATE command.\n");
+            return;
+        }
+        //initialize directory
+        initDir(extendDir);
+        //link new directory to last directory
+        sector[extendDir].directory.back = searchDir;
+        //link last directory to new directory
+        sector[searchDir].directory.frwd = extendDir;
+        //set new directory as the free entry's directory
+        sectorFE = extendDir;
+        //set first entry as the free entry index
+        idxFE = 0;
+    }
+    
+    //if regular file type
+    if (type == 'U'){
+        //create regular file directory entry
+        //type = U
+        sector[sectorFE].directory.dir[idxFE].type = 'U';
+        //name = name
+        strcpy(sector[sectorFE].directory.dir[idxFE].name, name);
+        //link = 0
+        sector[sectorFE].directory.dir[idxFE].link = 0;
+        //size = 0
+        sector[sectorFE].directory.dir[idxFE].size = 0;
+        //decrease directory sector's free count
+        sector[sectorFE].directory.free--; 
+    }
+
+    //else if type == D
+    if (type == 'D') {
+        //allocate a free sector with Remove()
+        int dirCreated = Remove();
+        //if no sector available, fail
+        if (dirCreated == -1) {
+            printf("Directory sector allocation failed. Terminating CREATE command.\n");
+            return;
+        }
+
+        //initialize new sector as a directory
+        initDir(dirCreated);
+
+        //create subdirectory entry
+        //type = D
+        sector[sectorFE].directory.dir[idxFE].type = 'D';
+        //name = name
+        strcpy(sector[sectorFE].directory.dir[idxFE].name, name);
+        //link = new directory sector
+        sector[sectorFE].directory.dir[idxFE].link = dirCreated;
+        //size = 0
+        sector[sectorFE].directory.dir[idxFE].size = 0;
+        //decrease parent directory sector's free count
+        sector[sectorFE].directory.free--;
+    }
+}
+
+void readFile(int numOfBytes){}
 
 void writeFile(int numOfBytes, char *data){
     //validate file is open
@@ -28,7 +161,7 @@ void writeFile(int numOfBytes, char *data){
 
         //if allocation fails
         if (currSector == -1) {
-            printf("No free sectors available. Terminating WRITE function.\n");
+            printf("No free sectors available. Terminating WRITE command.\n");
             return;
         }
 
