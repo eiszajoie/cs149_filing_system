@@ -69,7 +69,7 @@ int main (void) {
 
             //open file
             else {
-                //openFile(mode, name);
+                openFile(mode, name);
             }
         }
 
