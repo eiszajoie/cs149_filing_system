@@ -75,7 +75,7 @@ int main (void) {
 
         //CLOSE command
         else if (strcmp(input, "CLOSE") == 0) {
-            //closeFile();
+            closeFile();
         }
 
         //READ command

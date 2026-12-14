@@ -76,3 +76,19 @@ void openFile(char mode, char *name) {
 
     printf("File not found.\n");
 }
+
+void closeFile(void) {
+    // Ensure that something is open
+    if (currOpenFile.isOpen == 0) {
+        printf("There is no file open.\n");
+        return;
+    }
+
+    // Reset all states to be not open (from initFS)
+    currOpenFile.isOpen = 0;
+    currOpenFile.dirSector = -1;
+    currOpenFile.dirIndex = -1;
+    currOpenFile.mode = '\0';
+    currOpenFile.position = 0;
+    return;
+}
