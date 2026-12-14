@@ -150,7 +150,7 @@ int main (void) {
         }
 
         //CD command
-        else if (strncmp(input, "CD", 3) == 0) {
+        else if (strncmp(input, "CD ", 3) == 0) {
             char *name = &input[3];
 
             //validate input
@@ -160,13 +160,13 @@ int main (void) {
 
             //change directory
             else {
-            //changeDirectory(name);
+            changeDirectory(name);
             }
         }
 
         //ROOT command
         else if (strcmp(input, "ROOT") == 0) {
-            //rootDirectory();
+            rootDirectory();
         }
 
         //EXIT command

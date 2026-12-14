@@ -3,6 +3,50 @@
 #include <string.h>
 #include "filesystem.h"
 
+void changeDirectory(char *name){
+    //helper variables
+    int searchDir = currentDir;
+
+    while (1) {
+        // search entries in the current directory sector
+        for (int i = 0; i < 25; i++){
+            //if the entry is a directory type and matches the name
+            if (sector[searchDir].directory.dir[i].type == 'D'
+                && strcmp(sector[searchDir].directory.dir[i].name, name) == 0) {
+                    //update the currentDir as the requested directory
+                    currentDir = sector[searchDir].directory.dir[i].link;
+                    return;
+            }
+        }
+        
+        //if searching the root directory
+        if (searchDir == 0) {
+            //if no directory extension, search over
+            if (sector[searchDir].directory.frwd == -1) {
+                break;
+            }
+        }
+        //else, searching a non-root directory
+        else {
+            //if no directory extension, search over
+            if (sector[searchDir].directory.frwd == 0) {
+                break;
+            }
+        }
+        
+        //search next directory extension
+        searchDir = sector[searchDir].directory.frwd;
+
+    }
+
+    //directory not found
+    printf("Directory not found.\n");
+}
+
+void rootDirectory(void) {
+    currentDir = 0;
+}
+
 void createFile(char type, char *name) {
     //helper variables
     int searchDir = currentDir; //directory currently accessed

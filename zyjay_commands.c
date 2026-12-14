@@ -6,7 +6,7 @@ void listDirectory(void) {
     int s = currentDir;
 
     // While it is a directory
-    while (s != -1) {
+    while (1) {
         for (int i = 0; i < 25; i++) {
             // Skip if F
             if (sector[s].directory.dir[i].type == 'F') {
@@ -20,6 +20,21 @@ void listDirectory(void) {
             }
             printf("\n");
         }
+
+        // root directory ends with -1
+        if (s == 0) {
+            if (sector[s].directory.frwd == -1) {
+                break;
+            }
+        }
+
+        // normal directories end with 0
+        else {
+            if (sector[s].directory.frwd == 0) {
+                break;
+            }
+        }
+
         s = sector[s].directory.frwd;
     }
 }
