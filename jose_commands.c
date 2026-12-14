@@ -6,13 +6,14 @@
 //Helper function: Frees all sectors of multisectored userfiles
 void recursiveSectorDeleteFile(int sectorNum){
     //Recurse until end of file line chain reached
-    if (sector[sectorNum].data.frwdf != 0) {
+    if (sector[sectorNum].data.frwdf != 0 && sector[sectorNum].data.frwdf <= 100) {
         recursiveSectorDeleteFile(sector[sectorNum].data.frwdf);
+        //empty file array
+            sector[sectorNum].data.frwdf = 0;
+            sector[sectorNum].data.backf = 0;
+            memset(sector[sectorNum].data.userdata, '\0', sizeof(sector[sectorNum].data.userdata));
     }
-    //empty file array
-    sector[sectorNum].data.frwdf = 0;
-    sector[sectorNum].data.backf = 0;
-    memset(sector[sectorNum].data.userdata, '\0', sizeof(sector[sectorNum].data.userdata));
+    
 }
 
 
@@ -20,7 +21,7 @@ void deleteFile(char *name){
     
     int searchDir = currentDir;
     
-    while (1) {
+
         for (int i = 0; i < 25; i++){
             //check name exists
             if(strcmp(sector[searchDir].directory.dir[i].name, name) == 0){
@@ -31,17 +32,18 @@ void deleteFile(char *name){
                         //recursively empty sectors
                         recursiveSectorDeleteFile(sector[searchDir].directory.dir[i].link);
                         sector[searchDir].directory.dir[i].type = 'F';
+                        //memset(sector[searchDir].directory.dir[i].name, '\0', sizeof(sector[searchDir].directory.dir[i].name));
                         sector[searchDir].directory.free++; //increase free counter
                         printf("%s successfully deleted.\n", name);
                         return;
                     }
                     if(sector[searchDir].directory.dir[i].type == 'D'){
-                        if(searchDir == 0){
+                        if(sector[searchDir].directory.dir[i].link == 0){
                             printf("Process failed: Cannot delete root.\n");
                             return;
                         }
                         //check if empty
-                        if(sector[searchDir].directory.free != 25){
+                        if(sector[sector[searchDir].directory.dir[i].link].directory.free != 25){
                             printf("Process failed: Directory not empty.\n");
                             return;
                         }
@@ -50,6 +52,9 @@ void deleteFile(char *name){
                             memset(sector[searchDir].directory.dir[i].name, '\0', sizeof(sector[searchDir].directory.dir[i].name));
                             sector[searchDir].directory.dir[i].link = 0;
                             sector[searchDir].directory.dir[i].size = 0;
+                            
+                            sector[searchDir].directory.free++;
+                            
                             printf("%s successfully deleted.\n", name);
                             return;
                         }
@@ -62,4 +67,4 @@ void deleteFile(char *name){
         printf("Error: \"%s\" not found.\n", name);
         return;
     }
-}
+

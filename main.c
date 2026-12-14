@@ -53,7 +53,7 @@ int main (void) {
 
             //delete file
             else {
-                //deleteFile(name);
+                deleteFile(name);
             }
         }
 
